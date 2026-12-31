@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Bodoni Moda';
+  src: url('../node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url('../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url('../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113;
+}
+
+@theme {
+  --font-serif: 'Bodoni Moda', ui-serif, Georgia, serif;
+  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --color-ivory: #f4f0e8;
+  --color-ink: #07070f;
+}
+
+/* Registered so colour changes between courses are interpolated, not swapped. */
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d9d2ff;
+}
+@property --glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2b2370;
+}
+@property --on-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0d0b1c;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background: var(--color-ink);
+    transition:
+      --accent 0.9s ease,
+      --glow 0.9s ease,
+      --on-accent 0.9s ease;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Deliberately outside any @layer: the page may be served inside a wrapper with
+ * its own unlayered reset, which would otherwise beat these.
+ */
+:root {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+#root img.max-w-none {
+  max-width: none;
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-serif);
+    font-optical-sizing: none;
+    font-variation-settings: 'opsz' 32;
+    font-weight: 500;
+    letter-spacing: -0.028em;
+    line-height: 0.98;
+  }
+  .heading {
+    font-family: var(--font-serif);
+    /* low optical size keeps the thin strokes visible at card sizes */
+    font-variation-settings: 'opsz' 22;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    line-height: 1.02;
+  }
+  .glass {
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.035) 55%, rgb(255 255 255 / 0.06));
+    border: 1px solid rgb(255 255 255 / 0.13);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 34px 60px -34px rgb(0 0 0 / 0.85);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+  }
+  .shell {
+    width: min(100% - 2.5rem, 80rem);
+    margin-inline: auto;
+  }
+  @media (min-width: 768px) {
+    .shell {
+      width: min(100% - 5rem, 80rem);
+    }
+  }
+
+  /* Primary buttons: a band of light sweeps across on hover. */
+  .sheen {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .sheen::after {
+    content: '';
+    position: absolute;
+    inset: -40% auto -40% -60%;
+    width: 40%;
+    transform: skewX(-18deg);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent);
+    transition: left 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .sheen:hover::after {
+    left: 130%;
+  }
+}
+
+.floaty {
+  animation: floaty var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes floaty {
+  from {
+    transform: translate3d(0, -9px, 0) rotate(var(--r0, -1deg));
+  }
+  to {
+    transform: translate3d(0, 11px, 0) rotate(var(--r1, 1.2deg));
+  }
+}
+
+.drift {
+  animation: drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 3%, 0) scale(1.12);
+  }
+}
+
+/* One light that travels behind the object, then round the front. */
+.orbit-light {
+  animation: orbit 9s linear infinite;
+}
+@keyframes orbit {
+  from {
+    stroke-dashoffset: 120;
+  }
+  to {
+    stroke-dashoffset: -1880;
+  }
+}
+
+.dash-flow {
+  animation: dash 1.2s linear infinite;
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+.typing {
+  animation: typing 3.6s ease-in-out infinite;
+  transform-origin: left;
+}
+@keyframes typing {
+  0% {
+    transform: scaleX(0);
+  }
+  45%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
